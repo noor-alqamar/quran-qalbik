@@ -231,9 +231,13 @@ function observeAyahs(n) {
 }
 
 function openWordSheet(n, wordEl) {
-  const html = wordEl.innerHTML;
-  const label = wordEl.querySelector('.rl') ? wordEl.querySelector('.rl').textContent : '';
-  const keys = Object.keys(RULES).filter(k => label.split(' · ').includes(RULES[k].name));
+  const clone = wordEl.cloneNode(true);
+  const rl = clone.querySelector('.rl');
+  if (rl) rl.remove();
+  const html = clone.innerHTML;
+  const keys = Array.from(new Set(Array.from(clone.querySelectorAll('.tj'))
+    .map(sp => sp.className.split(' ').find(c => c !== 'tj'))
+    .filter(k => k && RULES[k])));
   const ayahEl = wordEl.closest('.ayah');
   const ayahNo = ayahEl ? +ayahEl.dataset.ayah : null;
   const chap = state.chapters[n - 1];
