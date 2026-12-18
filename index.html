@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إلى هناء القرآن قلبك</title>
+<meta name="theme-color" content="#080d1c">
+<meta name="description" content="القرآن الكريم كاملًا مع أحكام التجويد على كل كلمة وقسم للتفسير">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="القرآن قلبك">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="stars s1"></div>
+  <div class="stars s2"></div>
+  <div class="stars s3"></div>
+  <div class="glow"></div>
+</div>
+
+<header id="topbar">
+  <button id="backBtn" class="icon-btn" aria-label="رجوع" hidden>›</button>
+  <div class="titles">
+    <h1 id="barTitle">إلى هناء… القرآن قلبك</h1>
+    <p id="barSub">هدية من مراد الجاسم</p>
+  </div>
+  <div id="barTools" class="bar-tools"></div>
+</header>
+
+<main id="view"></main>
+
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grip" data-close></div>
+    <div id="sheetBody"></div>
+  </section>
+</div>
+
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="crescent">☾</div>
+    <p class="splash-to">إلى هناء الجاسم</p>
+    <h2 class="splash-title">القرآن قلبك</h2>
+    <p class="splash-verse">﴿ وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ ﴾</p>
+    <p class="splash-src">الإسراء ٨٢</p>
+    <button id="splashBtn" class="btn gold">ابدئي</button>
+    <p class="splash-sign">من مراد… بكل حب</p>
+  </div>
+</div>
+
+<audio id="player" preload="none"></audio>
+<script src="app.js"></script>
+</body>
+</html>
