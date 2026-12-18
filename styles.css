@@ -276,3 +276,5 @@ body:not(.labels) .ayah-text .w .rl{visibility:hidden}
 .story-foot{margin:10px 0 0;font-size:.68rem;color:var(--muted);line-height:1.6}
 .story-sub{text-align:center;color:var(--muted);font-size:.72rem;margin:0 0 12px}
 #sheetBody .story-body{font-size:1.02rem}
+.story-btn.listen{margin:2px 0 12px;background:rgba(214,178,94,.10)}
+.story-btn.playing{background:rgba(214,178,94,.22);color:#fff}

@@ -249,6 +249,7 @@ async function openStory(n) {
     <h3>حكاية سورة ${c.name}</h3>
     <p class="story-sub">${c.place} · ${ar(c.ayat)} آية</p>
     <div class="story-body">${escapeHtml(story)}</div>
+    <button class="story-btn listen" data-story-listen>🎧 اسمعي الحكاية</button>
     <p class="story-foot">حكاية مختصرة من التفاسير الأربعة. وتحت كل آية في قسم التفسير نصها الأصلي كاملًا.</p>
   `);
 }
@@ -379,6 +380,7 @@ async function renderTafsir(n) {
     </div>
     <section class="story" id="storyCard">
       <div class="story-head"><span class="ico">❖</span><h3>حكاية سورة ${c.name}</h3></div>
+      <button class="story-btn listen" data-story-listen>🎧 اسمعي الحكاية</button>
       <div class="story-body" id="storyBody">جارٍ التحميل…</div>
       <p class="story-foot">الحكاية تحكي الموقف وما قيل في الآيات، مأخوذة من التفاسير الأربعة. وتحت كل آية تجدين نص تفسيرها كاملًا كما هو.</p>
     </section>
@@ -428,8 +430,47 @@ function renderRules() {
 }
 
 /* ---------------- router ---------------- */
+/* ---------------- story read-aloud ---------------- */
+let speakBtn = null;
+function stopStory() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (speakBtn) { speakBtn.textContent = '🎧 اسمعي الحكاية'; speakBtn.classList.remove('playing'); speakBtn = null; }
+}
+function arVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang));
+}
+function speakStory(btn, text) {
+  if (!('speechSynthesis' in window)) { toast('هذا الجهاز لا يدعم القراءة الصوتية'); return; }
+  if (speakBtn === btn) { stopStory(); return; }
+  stopStory();
+  const u = new SpeechSynthesisUtterance(text);
+  const vs = arVoices();
+  const pick = vs.find(v => /ar[-_]SA/i.test(v.lang)) || vs[0];
+  if (pick) u.voice = pick;
+  u.lang = pick ? pick.lang : 'ar-SA';
+  u.rate = 0.92;
+  u.onend = stopStory;
+  u.onerror = stopStory;
+  speakBtn = btn;
+  btn.textContent = '⏸ أوقفي القراءة';
+  btn.classList.add('playing');
+  speechSynthesis.speak(u);
+}
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-story-listen]');
+  if (!b) return;
+  const host = b.parentElement;
+  const body = host && host.querySelector('.story-body');
+  if (body) speakStory(b, body.textContent.trim());
+});
+
 async function route() {
   closeSheet();
+  stopStory();
   const h = location.hash.replace(/^#\/?/, '');
   const parts = h.split('/').filter(Boolean);
   window.scrollTo({ top: 0 });
