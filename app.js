@@ -148,6 +148,11 @@ async function renderHome() {
 }
 
 /* ---------------- reading ---------------- */
+async function getHikayat(n) {
+  const all = await loadJSON('data/hikayat.json');
+  return all[String(n)] || '';
+}
+
 async function getChapters() {
   if (!state.chapters.length) state.chapters = await loadJSON('data/chapters.json');
   return state.chapters;
@@ -194,6 +199,7 @@ async function renderRead(n, ayah) {
     <div class="surah-head">
       <h2>سورة ${c.name}</h2>
       <div class="meta">${c.place} · ${ar(c.ayat)} آية</div>
+      <button class="story-btn" id="storyBtn">❖ حكاية السورة</button>
     </div>
     ${n !== 1 && n !== 9 ? '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : ''}
     <div class="legend" id="legend">${legendChips()}</div>
@@ -211,6 +217,8 @@ async function renderRead(n, ayah) {
     if (word) { openWordSheet(n, word); return; }
   };
 
+  const sb = document.getElementById('storyBtn');
+  if (sb) sb.onclick = () => openStory(n);
   if (ayah) {
     const t = document.getElementById('a-' + ayah);
     if (t) setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
@@ -230,6 +238,19 @@ function observeAyahs(n) {
     }
   }, { threshold: 0.6 });
   $$('.ayah').forEach(el => observer.observe(el));
+}
+
+async function openStory(n) {
+  const chapters = await getChapters();
+  const c = chapters[n - 1];
+  openSheet(`<h3>حكاية سورة ${c.name}</h3><div class="empty">جارٍ التحميل…</div>`);
+  const story = await getHikayat(n);
+  openSheet(`
+    <h3>حكاية سورة ${c.name}</h3>
+    <p class="story-sub">${c.place} · ${ar(c.ayat)} آية</p>
+    <div class="story-body">${escapeHtml(story)}</div>
+    <p class="story-foot">حكاية مختصرة من التفاسير الأربعة. وتحت كل آية في قسم التفسير نصها الأصلي كاملًا.</p>
+  `);
 }
 
 function openWordSheet(n, wordEl) {
@@ -356,8 +377,14 @@ async function renderTafsir(n) {
       <div class="surah-pick"><select id="surahPick">${options}</select></div>
       <div class="chips" id="tafChips">${chips}</div>
     </div>
+    <section class="story" id="storyCard">
+      <div class="story-head"><span class="ico">❖</span><h3>حكاية سورة ${c.name}</h3></div>
+      <div class="story-body" id="storyBody">جارٍ التحميل…</div>
+      <p class="story-foot">الحكاية تحكي الموقف وما قيل في الآيات، مأخوذة من التفاسير الأربعة. وتحت كل آية تجدين نص تفسيرها كاملًا كما هو.</p>
+    </section>
     <p class="tafsir-note">اختاري التفسير: <b>الميسر</b> أيسرها وأوضحها وأكثرها اعتمادًا، ومعه السعدي وابن كثير والطبري من أصحّ ما كُتب في التفسير.</p>
     <div id="tafList"><div class="empty">جارٍ التحميل…</div></div>`;
+  getHikayat(n).then(txt => { const b = $('#storyBody'); if (b) b.textContent = txt; });
 
   $('#surahPick').onchange = e => { location.hash = `#/tafsir/${e.target.value}`; };
   $('#tafChips').onclick = e => {

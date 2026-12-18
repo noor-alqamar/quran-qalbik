@@ -260,3 +260,19 @@ body:not(.labels) .ayah-text .w .rl{visibility:hidden}
   .cards{grid-template-columns:1fr}
   .ayah-text{font-size:calc(1.55rem * var(--scale))}
 }
+
+/* ---------- story ---------- */
+.story-btn{margin-top:10px;font-size:.74rem;padding:7px 14px;border-radius:12px;color:var(--gold);
+  background:rgba(227,192,118,.12);border:1px solid rgba(227,192,118,.4)}
+.story{margin:6px 0 18px;padding:16px 16px 12px;border-radius:18px;
+  background:linear-gradient(165deg,rgba(227,192,118,.10),rgba(255,255,255,.03));
+  border:1px solid rgba(227,192,118,.28);position:relative;overflow:hidden}
+.story::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--gold),rgba(227,192,118,0))}
+.story-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.story-head .ico{color:var(--gold);font-size:.9rem}
+.story-head h3{margin:0;font-family:'Aref Ruqaa',serif;font-size:1.05rem;color:var(--gold)}
+.story-body{font-family:'Amiri Quran','Tajawal',serif;font-size:calc(1.02rem * var(--scale));line-height:2.05;color:var(--ink);text-align:justify}
+.story-foot{margin:10px 0 0;font-size:.68rem;color:var(--muted);line-height:1.6}
+.story-sub{text-align:center;color:var(--muted);font-size:.72rem;margin:0 0 12px}
+#sheetBody .story-body{font-size:1.02rem}
