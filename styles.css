@@ -278,3 +278,7 @@ body:not(.labels) .ayah-text .w .rl{visibility:hidden}
 #sheetBody .story-body{font-size:1.02rem}
 .story-btn.listen{margin:2px 0 12px;background:rgba(214,178,94,.10)}
 .story-btn.playing{background:rgba(214,178,94,.22);color:#fff}
+.ayah-story{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(214,178,94,.07);border:1px solid rgba(214,178,94,.18)}
+.story-label{color:var(--gold);font-size:.72rem;margin-bottom:6px}
+.ayah-story .story-body{font-family:'Amiri Quran','Tajawal',serif;font-size:calc(.98rem * var(--scale));line-height:1.95;color:var(--ink);text-align:justify}
+.ayah-story .story-btn{margin-top:9px}

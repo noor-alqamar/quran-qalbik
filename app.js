@@ -250,7 +250,7 @@ async function openStory(n) {
     <p class="story-sub">${c.place} · ${ar(c.ayat)} آية</p>
     <div class="story-body">${escapeHtml(story)}</div>
     <button class="story-btn listen" data-story-listen>🎧 اسمعي الحكاية</button>
-    <p class="story-foot">حكاية مختصرة من التفاسير الأربعة. وتحت كل آية في قسم التفسير نصها الأصلي كاملًا.</p>
+    <p class="story-foot">حكاية مختصرة من تفسير السعدي والميسر. وتحت كل آية في قسم التفسير نصها الأصلي كاملًا.</p>
   `);
 }
 
@@ -286,7 +286,7 @@ async function openAyahTafsir(n, a) {
   const c = chapters[n - 1];
   const key = `${n}:${a}`;
   openSheet(`<h3>تفسير الآية ${ar(a)} من سورة ${c.name}</h3><div class="empty">جارٍ التحميل…</div>`);
-  const q = await loadJSON(`data/quran/${n}.json`);
+  const [q, st] = await Promise.all([loadJSON(`data/quran/${n}.json`), loadJSON(`data/story/${n}.json`).catch(() => ({}))]);
   const v = q.verses.find(x => x.k === key);
   const ayahHtml = v ? v.w.map(w => w.h).join(' ') : '';
   const chips = TAFSIRS.map(t => `<button class="chip${t.id === state.tafsirId ? ' on' : ''}" data-tid="${t.id}">${t.short}</button>`).join('');
@@ -304,7 +304,7 @@ async function openAyahTafsir(n, a) {
     const t = await loadJSON(`data/tafsir/${tid}/${n}.json`);
     const info = TAFSIRS.find(x => x.id === tid);
     const txt = t[key] || 'لم يرد نص لهذه الآية في هذا التفسير.';
-    $('#tafBody').innerHTML = `<div class="src">${info.name}</div><div class="tx-block">${escapeHtml(txt)}</div>`;
+    $('#tafBody').innerHTML = storyBlock(st && st[key]) + `<div class="src">${info.name}</div><div class="tx-block">${escapeHtml(txt)}</div>`;
   };
   $('#sheetBody').onclick = e => {
     const chip = e.target.closest('[data-tid]');
@@ -382,7 +382,7 @@ async function renderTafsir(n) {
       <div class="story-head"><span class="ico">❖</span><h3>حكاية سورة ${c.name}</h3></div>
       <button class="story-btn listen" data-story-listen>🎧 اسمعي الحكاية</button>
       <div class="story-body" id="storyBody">جارٍ التحميل…</div>
-      <p class="story-foot">الحكاية تحكي الموقف وما قيل في الآيات، مأخوذة من التفاسير الأربعة. وتحت كل آية تجدين نص تفسيرها كاملًا كما هو.</p>
+      <p class="story-foot">الحكاية تحكي الموقف وما قيل في الآيات، من تفسير السعدي والميسر. وتحت كل آية تجدين نص تفسيرها كاملًا كما هو.</p>
     </section>
     <p class="tafsir-note">اختاري التفسير: <b>الميسر</b> أيسرها وأوضحها وأكثرها اعتمادًا، ومعه السعدي وابن كثير والطبري من أصحّ ما كُتب في التفسير.</p>
     <div id="tafList"><div class="empty">جارٍ التحميل…</div></div>`;
@@ -400,7 +400,11 @@ async function renderTafsir(n) {
 }
 
 async function paintTafsir(n) {
-  const [q, t] = await Promise.all([loadJSON(`data/quran/${n}.json`), loadJSON(`data/tafsir/${state.tafsirId}/${n}.json`)]);
+  const [q, t, st] = await Promise.all([
+    loadJSON(`data/quran/${n}.json`),
+    loadJSON(`data/tafsir/${state.tafsirId}/${n}.json`),
+    loadJSON(`data/story/${n}.json`).catch(() => ({}))
+  ]);
   const info = TAFSIRS.find(x => x.id === state.tafsirId);
   $('#tafList').innerHTML = q.verses.map(v => {
     const a = +v.k.split(':')[1];
@@ -408,6 +412,7 @@ async function paintTafsir(n) {
     const txt = t[v.k] || 'لم يرد نص لهذه الآية في هذا التفسير.';
     return `<div class="tafsir-ayah" id="t-${a}">
       <div class="ay">${ay} <span class="ayah-num">${ar(a)}</span></div>
+      ${storyBlock(st && st[v.k])}
       <div class="src">${info.name}</div>
       <div class="tx">${escapeHtml(txt)}</div>
     </div>`;
@@ -430,6 +435,15 @@ function renderRules() {
 }
 
 /* ---------------- router ---------------- */
+function storyBlock(txt) {
+  if (!txt) return '';
+  return `<div class="ayah-story">
+      <div class="story-label">❖ حكاية الآية</div>
+      <div class="story-body">${escapeHtml(txt)}</div>
+      <button class="story-btn listen" data-story-listen>🎧 اسمعي الحكاية</button>
+    </div>`;
+}
+
 /* ---------------- story read-aloud ---------------- */
 let speakBtn = null;
 function stopStory() {
