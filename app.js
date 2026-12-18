@@ -154,7 +154,7 @@ async function getChapters() {
 }
 
 function wordLabel(keys) {
-  return keys.map(k => (RULES[k] ? RULES[k].short : '')).filter(Boolean).join(' · ');
+  return keys.filter(k => RULES[k]).map(k => `<i style="color:${RULES[k].color}">${RULES[k].short}</i>`).join('<b>·</b>');
 }
 
 async function renderRead(n, ayah) {
@@ -176,7 +176,7 @@ async function renderRead(n, ayah) {
   const verses = data.verses.map(v => {
     const words = v.w.map((w, i) => {
       const label = wordLabel(w.r);
-      return `<span class="w" data-i="${i}">${w.h}<span class="rl">${label}</span></span>`;
+      return `<span class="w" data-i="${i}"><span class="rl">${label}</span>${w.h}</span>`;
     }).join(' ');
     const a = +v.k.split(':')[1];
     return `<div class="ayah" id="a-${a}" data-ayah="${a}" data-id="${v.id}">
@@ -196,6 +196,7 @@ async function renderRead(n, ayah) {
       <div class="meta">${c.place} · ${ar(c.ayat)} آية</div>
     </div>
     ${n !== 1 && n !== 9 ? '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : ''}
+    <div class="legend" id="legend">${legendChips()}</div>
     <div id="ayat">${verses}</div>`;
 
   $('#view').onclick = e => {
@@ -205,6 +206,7 @@ async function renderRead(n, ayah) {
     if (play) { playAyah(+play.dataset.play, +play.dataset.ayah, n); return; }
     const copy = e.target.closest('[data-copy]');
     if (copy) { copyAyah(n, +copy.dataset.copy); return; }
+    if (e.target.closest('.legend')) { location.hash = '#/rules'; return; }
     const word = e.target.closest('.w');
     if (word) { openWordSheet(n, word); return; }
   };
@@ -287,6 +289,14 @@ async function openAyahTafsir(n, a) {
     if (chip) paint(+chip.dataset.tid);
   };
   paint(state.tafsirId);
+}
+
+function legendChips() {
+  const all = `<button class="lchip more">كل الأحكام ›</button>`;
+  return all + Object.keys(RULES).map(k => {
+    const r = RULES[k];
+    return `<button class="lchip" data-rule="${k}"><span class="dot" style="background:${r.color};color:${r.color}"></span>${r.name}</button>`;
+  }).join('');
 }
 
 function escapeHtml(s) {
