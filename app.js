@@ -392,6 +392,7 @@ function renderRules() {
 
 /* ---------------- router ---------------- */
 async function route() {
+  closeSheet();
   const h = location.hash.replace(/^#\/?/, '');
   const parts = h.split('/').filter(Boolean);
   window.scrollTo({ top: 0 });
