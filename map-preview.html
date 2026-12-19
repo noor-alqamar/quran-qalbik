@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة مخطط سورة البقرة</title>
+<style>
+body{margin:0;background:#fbf8f1;font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;color:#1c2340;width:760px}
+img.map{display:block;width:760px}
+.panels{display:grid;grid-template-columns:1fr;gap:18px;padding:22px 26px 30px}
+.panel{background:#fff;border:1px solid #e6dcc4;border-radius:18px;padding:16px 18px}
+.panel h3{margin:0 0 10px;font-size:22px;color:#8a6a12}
+.panel .row{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:15px;padding:5px 11px;border-radius:999px;background:#f6f1e3;border:1px solid #e8dcc0}
+.tag i{font-style:normal;color:#8a6a12;font-size:13px}
+.panel ul{ margin:0;padding-inline-start:20px;font-size:15.5px;line-height:1.85}
+.panel ol{ margin:0;padding-inline-start:20px;font-size:15.5px;line-height:1.85}
+.panel li{margin-bottom:4px}
+.note{font-size:13px;color:#8a8397;text-align:center;padding-bottom:18px}
+</style></head><body>
+<img class="map" src="data/map/2.svg" alt="مخطط سورة البقرة">
+<div class="panels" id="panels"></div>
+<div class="note">معاينة تصميم — من تطبيق «إلى هناء… القرآن قلبك»</div>
+<script>
+fetch('data/map/2.json').then(r=>r.json()).then(M=>{
+  const tags = arr => arr.map(x=>`<span class="tag">${x.t}${x.a?` <i>${x.a}</i>`:''}</span>`).join('');
+  document.getElementById('panels').innerHTML = `
+    <div class="panel"><h3>أعلام السورة</h3><div class="row">${tags(M.marks)}</div></div>
+    <div class="panel"><h3>أمثال السورة</h3><div class="row">${tags(M.mathal)}</div></div>
+    <div class="panel"><h3>أرقام في السورة</h3><ul>${M.numbers.map(n=>`<li><b>${n.t}</b> — ${n.s}</li>`).join('')}</ul></div>
+    <div class="panel"><h3>كيف تحفظينها؟</h3><ol>${M.tips.map(t=>`<li>${t}</li>`).join('')}</ol></div>`;
+});
+</script></body></html>
