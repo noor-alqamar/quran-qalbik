@@ -175,9 +175,13 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 
 /* ===== map / sections ===== */
 .map-wrap{direction:ltr;border-radius:18px;overflow:auto;background:linear-gradient(160deg,#fff,#fdf5f9 50%,#eff8fd);
-  border:1px solid var(--line2);padding:6px;max-height:70vh}
-.map-wrap img{display:block;width:1400px;max-width:none;height:auto}
-@media(min-width:760px){.map-wrap img{width:100%}}
+  border:1px solid var(--line2);padding:6px;max-height:72vh}
+.map-wrap img{display:block;width:100%;height:auto}
+.map-wrap.zoom img{width:1500px;max-width:none}
+@media(min-width:760px){.map-wrap.zoom img{width:100%}}
+.map-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
+.map-actions .btn{width:auto;flex:1;padding:11px 14px;font-size:.8rem}
+.map-actions a{font-size:.72rem;color:#5a9bcc;white-space:nowrap}
 .branch-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .branch-chips span{font-size:.68rem;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#5f5875}
 

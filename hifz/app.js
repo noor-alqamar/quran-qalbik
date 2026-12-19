@@ -243,15 +243,27 @@ function renderMap() {
   setBar('خريطة السورة', 'عشرة مقاطع · ٥٨ موضوعًا');
   $('#view').innerHTML = `
   <div class="card">
-    <h3>الخريطة الذهنية <small>اسحبي وكبّري بإصبعين</small></h3>
+    <h3>الخريطة الذهنية <small>دوسي تكبير أو كبّري بإصبعين</small></h3>
     <div class="branch-chips">${DATA.branches.map(b => `<span style="border-color:${b.color}77">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
-    <div class="map-wrap"><img src="map.svg" alt="خريطة سورة البقرة"></div>
-    <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#5a9bcc">افتحيها بحجم كامل ↗</a>
+    <div class="map-wrap" id="mapWrap"><img id="mapImg" src="map.svg" alt="خريطة سورة البقرة"></div>
+    <div class="map-actions">
+      <button class="btn ghost" id="zoomBtn">تكبير الخريطة</button>
+      <a href="map.svg" target="_blank">حجم كامل ↗</a>
+    </div>
   </div>
   ${nav('#/map')}`;
-  const wrap = $('.map-wrap'), im = wrap.querySelector('img');
-  const centre = () => { wrap.scrollLeft = Math.max(0, (im.offsetWidth - wrap.clientWidth) / 2); };
-  if (im.complete) centre(); else im.onload = centre;
+  const wrap = $('#mapWrap'), im = $('#mapImg'), zb = $('#zoomBtn');
+  const centre = () => {
+    wrap.scrollLeft = Math.max(0, (wrap.scrollWidth - wrap.clientWidth) / 2);
+    wrap.scrollTop = Math.max(0, (wrap.scrollHeight - wrap.clientHeight) / 2);
+  };
+  zb.onclick = () => {
+    const on = wrap.classList.toggle('zoom');
+    zb.textContent = on ? 'تصغير الخريطة' : 'تكبير الخريطة';
+    if (on) { centre(); setTimeout(centre, 60); setTimeout(centre, 240); }
+    else { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
+  };
+  im.addEventListener('load', () => { if (wrap.classList.contains('zoom')) centre(); });
 }
 
 function renderSections() {
