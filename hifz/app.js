@@ -92,7 +92,7 @@ function renderHome() {
     <p class="hint">تختارين من آية كذا لآية كذا، وتحدّدين: متقن أو يحتاج مراجعة. والتطبيق يحسب النسبة والباقي.</p>
   </div>
   <div class="card">
-    <h3>خريطة السورة <small>١٠ مقاطع · ٥٨ موضوعًا</small></h3>
+    <h3>خريطة السورة <small>١٠ مقاطع · ${ar(subCount())} موضوعًا</small></h3>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${DATA.branches.map(b => `<span class="chip" style="border-color:${b.color}66">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
     <button class="btn ghost" data-go="#/map">افتحي الخريطة الذهنية</button>
   </div>
@@ -239,8 +239,10 @@ function renderTrack() {
   });
 }
 
+const subCount = () => (DATA ? DATA.branches.reduce((n, b) => n + b.sub.length, 0) : 0);
+
 function renderMap() {
-  setBar('خريطة السورة', 'عشرة مقاطع · ٥٨ موضوعًا');
+  setBar('خريطة السورة', `عشرة مقاطع · ${ar(subCount())} موضوعًا`);
   $('#view').innerHTML = `
   <div class="card">
     <h3>الخريطة الذهنية <small>دوسي تكبير أو كبّري بإصبعين</small></h3>
