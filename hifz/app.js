@@ -243,7 +243,7 @@ function renderMap() {
   setBar('خريطة السورة', 'عشرة مقاطع · ٥٨ موضوعًا');
   $('#view').innerHTML = `
   <div class="card">
-    <h3>الخريطة الذهنية <small>اسحبي لتكبري</small></h3>
+    <h3>الخريطة الذهنية <small>اسحبي وكبّري بإصبعين</small></h3>
     <div class="branch-chips">${DATA.branches.map(b => `<span style="border-color:${b.color}77">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
     <div class="map-wrap"><img src="map.svg" alt="خريطة سورة البقرة"></div>
     <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#5a9bcc">افتحيها بحجم كامل ↗</a>
