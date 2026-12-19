@@ -1,4 +1,4 @@
-const CACHE = 'hifz-v1';
+const CACHE = 'hifz-v2';
 const CORE = ['./', './index.html', './styles.css', './app.js', './data.json', './map.svg',
   './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 self.addEventListener('install', e => {

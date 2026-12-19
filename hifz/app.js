@@ -133,26 +133,24 @@ const SP_LINES = [
   'إنت بتكسب كل يوم آية، وده مكسب كبير.'
 ];
 
-const DECKS = Object.create(null);
-const G = { a: { v: -1 }, l: { v: -1 } };
-const shuffleArr = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-function draw(key, pool, gl) {
-  let st = DECKS[key];
-  if (!st) st = DECKS[key] = { q: shuffleArr(pool.map((_, i) => i)), last: -1 };
-  if (!st.q.length) st.q = shuffleArr(pool.map((_, i) => i));
-  let i = st.q.pop();
-  if (pool.length > 2 && (i === st.last || i === gl.v)) {
-    const alt = st.q.pop();
-    if (alt !== undefined && alt !== st.last && alt !== gl.v) { st.q.push(i); i = alt; }
-    else if (alt !== undefined) st.q.push(alt);
-  }
-  st.last = i; gl.v = i;
+const DECKS = store.get('decks', {});
+const h32 = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+function pick(key, pool, which) {
+  const k = which + '|' + key;
+  const n = DECKS[k] || 0;
+  const off = h32(key) % pool.length;
+  let i = (off + n) % pool.length;
+  const last = store.get('last_' + which, -1);
+  if (pool.length > 1 && i === last) i = (i + 1) % pool.length;
+  DECKS[k] = n + 1;
+  store.set('decks', DECKS);
+  store.set('last_' + which, i);
   return pool[i];
 }
 function openSpark(title, sub) {
   const key = title || 'حِفظ البقرة';
-  const ay = draw('a|' + key, SP_AYAT, G.a);
-  const ln = draw('l|' + key, SP_LINES, G.l);
+  const ay = pick(key, SP_AYAT, 'a');
+  const ln = pick(key, SP_LINES, 'l');
   openSheet('<div class="spark">'
     + '<div class="spark-top"><span class="spark-star">✦</span><b>' + (title || 'حِفظ البقرة') + '</b>'
     + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
