@@ -15,6 +15,10 @@ const countOf = st => Object.values(S).filter(v => v === st).length;
 const memCount = () => countOf('mem');
 const pct = () => Math.round(memCount() / TOTAL * 100);
 function nextAyah() { for (let i = 1; i <= TOTAL; i++) if (!S[i]) return i; return null; }
+function qOf(a) { return (DATA && DATA.quarters.find(q => a >= q.from && a <= q.to)) || null; }
+function qLabel(q) { return 'الربع ' + ['الأول', 'الثاني', 'الثالث', 'الرابع'][q.r - 1] + ' · الحزب ' + ar(q.h); }
+function qDone(q) { let d = 0; for (let i = q.from; i <= q.to; i++) if (S[i] === 'mem') d++; return d; }
+function qPct(q) { return Math.round(qDone(q) / (q.to - q.from + 1) * 100); }
 
 function setBar(t, s, back) {
   $('#barTitle').textContent = t;
@@ -26,7 +30,7 @@ function setBar(t, s, back) {
 function toast(m) {
   const t = document.createElement('div');
   t.textContent = m;
-  t.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(232,184,75,.95);color:#3b2f14;padding:9px 16px;border-radius:99px;font-size:.8rem;z-index:40';
+  t.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:linear-gradient(120deg,#ea8fae,#5a9bcc);color:#fff;padding:10px 18px;border-radius:99px;font-size:.78rem;font-weight:700;z-index:40;box-shadow:0 10px 22px rgba(210,105,143,.3)';
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 1800);
 }
@@ -39,7 +43,7 @@ const DUAS = [
 ];
 function showDua(i) {
   const d = DUAS[i % DUAS.length];
-  openSheet('<div class="dua"><div class="lamp">🏮</div><b>' + d.h + '</b><p>' + d.b + '</p><div class="ayah">' + d.a + '</div><div style="font-size:.72rem;color:#8b8299;margin-top:6px">' + d.r + '</div><button class="btn" style="margin-top:16px" data-close>تمام</button></div>');
+  openSheet('<div class="dua"><div class="lamp">☾</div><b>' + d.h + '</b><p>' + d.b + '</p><div class="ayah">' + d.a + '</div><div style="font-size:.7rem;color:#8d87a1;margin-top:8px">' + d.r + '</div><button class="btn" style="margin-top:16px" data-close>تمام</button></div>');
 }
 function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheetWrap').hidden = false; }
 function closeSheet() { $('#sheetWrap').hidden = true; }
@@ -53,31 +57,33 @@ function nav(cur) {
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go; });
 
 function ringHTML() {
-  const r = 48, c = 2 * Math.PI * r, off = c * (1 - pct() / 100);
-  return `<div class="ring"><svg width="112" height="112" viewBox="0 0 112 112">
-    <circle cx="56" cy="56" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
-    <circle cx="56" cy="56" r="${r}" fill="none" stroke="url(#g1)" stroke-width="9" stroke-linecap="round"
+  const r = 50, c = 2 * Math.PI * r, off = c * (1 - pct() / 100);
+  return `<div class="ring"><svg width="116" height="116" viewBox="0 0 116 116">
+    <circle cx="58" cy="58" r="${r}" fill="none" stroke="#f3e6ee" stroke-width="10"/>
+    <circle cx="58" cy="58" r="${r}" fill="none" stroke="url(#g1)" stroke-width="10" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
-    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ec46b"/><stop offset="1" stop-color="#c9922b"/></linearGradient></defs>
-  </svg><div class="pct">${ar(pct())}٪</div></div>`;
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8fae"/><stop offset="1" stop-color="#5a9bcc"/></linearGradient></defs>
+  </svg><div class="pct">${ar(pct())}٪<small>متقن</small></div></div>`;
 }
 
 function renderHome() {
   setBar('حِفظ البقرة', 'إلى هناء… خطوة كل يوم');
   const nx = nextAyah();
+  const q = nx ? qOf(nx) : null;
   $('#view').innerHTML = `
-  <div class="deco"><span>☾</span><span>✿</span><span>🏮</span></div>
+  <div class="deco"><span>☾</span><span>✿</span><span>✦</span></div>
   <section class="hero">${ringHTML()}
     <div class="hero-txt"><b>${ar(memCount())} من ${ar(TOTAL)} آية متقنة</b>
       <span>${nx ? 'التالية لك: الآية ' + ar(nx) + ' — باقي ' + ar(TOTAL - memCount()) + ' آية' : 'تمّت السورة كاملة، تقبّل الله 🤍'}</span>
-      ${nx ? `<a href="../#/read/2/${nx}" style="display:inline-block;margin-top:8px;font-size:.74rem;color:#7b68d8;text-decoration:none">اقرئي الآية التالية في المصحف ↗</a>` : ''}
+      ${q && nx ? `<span style="font-size:.72rem;color:#c2557f">${qLabel(q)}</span>` : ''}
+      ${nx ? `<a href="../#/read/2/${nx}" style="display:inline-block;margin-top:8px;font-size:.74rem;color:#5a9bcc;text-decoration:none">اقرئي الآية التالية في المصحف ↗</a>` : ''}
     </div>
   </section>
   <div class="grid2">
     <div class="stat g"><b>${ar(countOf('mem'))}</b><span>متقن</span></div>
     <div class="stat y"><b>${ar(countOf('rev'))}</b><span>يحتاج مراجعة</span></div>
     <div class="stat r"><b>${ar(countOf('no'))}</b><span>لم يُحفظ</span></div>
-    <div class="stat"><b>${ar(TOTAL - memCount() - countOf('rev') - countOf('no'))}</b><span>لم يُسجّل</span></div>
+    <div class="stat s"><b>${ar(TOTAL - memCount() - countOf('rev') - countOf('no'))}</b><span>لم يُسجّل</span></div>
   </div>
   <div class="rose">حِفظٌ يُثبَّت… لا حِفظٌ يُبدأ</div>
   <div class="card">
@@ -87,32 +93,78 @@ function renderHome() {
   </div>
   <div class="card">
     <h3>خريطة السورة <small>١٠ مقاطع · ٥٨ موضوعًا</small></h3>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${DATA.branches.map(b => `<span style="font-size:.7rem;padding:4px 9px;border-radius:99px;background:#fdf3e6;border:1px solid ${b.color}55;color:#5b5470">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${DATA.branches.map(b => `<span class="chip" style="border-color:${b.color}66">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
     <button class="btn ghost" data-go="#/map">افتحي الخريطة الذهنية</button>
   </div>
   <div class="card">
     <h3>خطة الحفظ <small>${ar(DATA.plan.days)} يومًا · ${ar(DATA.plan.perWeek)} آية/أسبوع</small></h3>
-    ${DATA.plan.daily.map((d, i) => '<div style="display:flex;gap:8px;align-items:center;font-size:.78rem;color:#5b5470;margin-bottom:6px"><b style="flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(232,184,75,.18);color:#a97a1f;font-size:.66rem">' + ar(i + 1) + '</b><span>' + d + '</span></div>').join('')}
+    ${DATA.plan.daily.map((d, i) => '<div style="display:flex;gap:8px;align-items:center;font-size:.78rem;color:#6d6480;margin-bottom:8px"><b style="flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fdeef4;color:#c2557f;font-size:.68rem">' + ar(i + 1) + '</b><span>' + d + '</span></div>').join('')}
   </div>
   ${nav('#/')}`;
   $('#markBtn').onclick = () => markSheet(nextAyah() || 1);
 }
 
-function markSheet(startAyah) {
+function markSheet(startAyah, endAyah) {
   const from = startAyah || 1;
-  const to = Math.min(TOTAL, from + 4);
+  const q = qOf(from);
+  const to = Math.min(endAyah || (q ? q.to : TOTAL), TOTAL, Math.max(from, (endAyah || from + 4)));
   openSheet(`
-    <h3 style="margin:0 0 12px;color:#a97a1f;font-size:1rem">تسجيل حفظ</h3>
-    <div class="field"><label>من آية</label><input id="fromA" type="number" min="1" max="${TOTAL}" value="${from}"></div>
-    <div class="field"><label>إلى آية</label><input id="toA" type="number" min="1" max="${TOTAL}" value="${to}"></div>
-    <div class="row3" id="stateRow">
-      <button data-st="mem" class="on">متقن</button>
-      <button data-st="rev">مراجعة</button>
-      <button data-st="no">لم يُحفظ</button>
+    <h3>تسجيل الحفظ</h3>
+    <p class="sub">اختاري من آية إلى آية، وحدّدي حالتها</p>
+    <div class="range-pick">
+      <div class="rp"><label>من آية</label><div class="num">
+        <button data-step="-1" data-for="fromA">−</button>
+        <input id="fromA" type="text" inputmode="numeric" pattern="[٠-٩0-9]*" value="${ar(from)}">
+        <button data-step="1" data-for="fromA">+</button></div></div>
+      <div class="rp-arrow">←</div>
+      <div class="rp"><label>إلى آية</label><div class="num">
+        <button data-step="-1" data-for="toA">−</button>
+        <input id="toA" type="text" inputmode="numeric" pattern="[٠-٩0-9]*" value="${ar(to)}">
+        <button data-step="1" data-for="toA">+</button></div></div>
     </div>
-    <button class="btn" id="saveRange">احفظي التسجيل</button>
+    <div class="pv" id="pv"></div>
+    <div class="state-cards" id="stateRow">
+      <button data-st="mem" class="on"><i>✓</i><b>متقن</b><small>ثبّتها</small></button>
+      <button data-st="rev"><i>↻</i><b>يحتاج مراجعة</b><small>قريب</small></button>
+      <button data-st="no"><i>○</i><b>لم يُحفظ</b><small>مسح</small></button>
+    </div>
+    <button class="btn" id="saveRange">احفظ التسجيل</button>
     <p class="hint">يمكنك تعديل أي وقت. كل آية تُحسب لوحدها في النسبة.</p>`);
+
   let st = 'mem';
+  const num = el => {
+    const v = (el.value || '').replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[^0-9]/g, '');
+    return +v || 0;
+  };
+  const readRange = () => {
+    let a = num($('#fromA')) || 1, b = num($('#toA')) || 1;
+    if (a > b) { const t = a; a = b; b = t; }
+    a = Math.max(1, Math.min(TOTAL, a)); b = Math.max(1, Math.min(TOTAL, b));
+    return [a, b];
+  };
+  const paint = () => {
+    const [a, b] = readRange();
+    const qq = qOf(a);
+    let dots = '';
+    if (qq) for (let i = qq.from; i <= qq.to; i++) dots += '<u class="' + (i >= a && i <= b ? 'on' : '') + '"></u>';
+    $('#pv').innerHTML = '<div class="pv-line"><span>من</span><b>' + ar(a) + '</b><span>إلى</span><b>' + ar(b) + '</b><span>= ' + ar(b - a + 1) + ' آية' + (qq ? ' · ' + qLabel(qq) : '') + '</span></div>'
+      + (dots ? '<div class="pv-dots">' + dots + '</div>' : '');
+  };
+  paint();
+  $('#sheetBody').addEventListener('input', e => {
+    const inp = e.target.closest('input[id$="A"]');
+    if (inp) { const v = num(inp); inp.value = v ? ar(Math.min(TOTAL, v)) : ''; }
+    paint();
+  });
+  $('#sheetBody').addEventListener('click', e => {
+    const s = e.target.closest('[data-step]');
+    if (!s) return;
+    const el = $('#' + s.dataset.for);
+    let v = (num(el) || 1) + (+s.dataset.step);
+    v = Math.max(1, Math.min(TOTAL, v));
+    el.value = ar(v);
+    paint();
+  });
   $('#stateRow').onclick = e => {
     const b = e.target.closest('[data-st]');
     if (!b) return;
@@ -120,10 +172,7 @@ function markSheet(startAyah) {
     $$('#stateRow button').forEach(x => x.classList.toggle('on', x === b));
   };
   $('#saveRange').onclick = () => {
-    let a = +$('#fromA').value, b = +$('#toA').value;
-    if (!a || !b) return;
-    if (a > b) { const t = a; a = b; b = t; }
-    a = Math.max(1, a); b = Math.min(TOTAL, b);
+    const [a, b] = readRange();
     for (let i = a; i <= b; i++) S[i] = st;
     save(); closeSheet(); route();
     const p = pct();
@@ -131,56 +180,84 @@ function markSheet(startAyah) {
   };
 }
 
+let trackFilter = 'all';
+
 function renderTrack() {
   setBar('لوحة الحفظ', ar(memCount()) + ' متقن · ' + ar(countOf('rev')) + ' مراجعة');
-  let cells = '';
-  for (let i = 1; i <= TOTAL; i++) cells += '<i data-a="' + i + '" class="' + (S[i] || '') + '"></i>';
-  const qs = DATA.quarters.map(q => {
-    let done = 0;
-    for (let i = q.from; i <= q.to; i++) if (S[i] === 'mem') done++;
-    const p = Math.round(done / (q.to - q.from + 1) * 100);
-    return `<div class="sec" style="--c:${p === 100 ? 'var(--green)' : p ? 'var(--gold)' : 'rgba(255,255,255,.15)'}">
-      <div class="sec-top"><b>الربع ${['الأول', 'الثاني', 'الثالث', 'الرابع'][q.r - 1]} · الحزب ${ar(q.h)}</b><small>${q.range} · ${ar(p)}٪</small></div>
-      <p style="margin:6px 0 0">${p === 100 ? '✓ متقن' : p ? 'قيد الحفظ' : 'لم يبدأ'}</p>
+  const segs = DATA.quarters.map(q => {
+    const p = qPct(q);
+    return `<button class="ov-seg ${p === 100 ? '' : p ? 'part' : 'zero'}" data-jump="${q.from}" title="${qLabel(q)}"><i style="width:${p}%"></i></button>`;
+  }).join('');
+  const cards = DATA.quarters.map(q => {
+    const p = qPct(q);
+    let rc = 0, marked = 0;
+    for (let i = q.from; i <= q.to; i++) { if (S[i]) marked++; if (S[i] === 'rev') rc++; }
+    const rp = Math.round(rc / (q.to - q.from + 1) * 100);
+    let beads = '';
+    for (let i = q.from; i <= q.to; i++) {
+      const s = S[i] || '';
+      const dim = trackFilter !== 'all' && s !== trackFilter ? ' dim' : '';
+      beads += '<i class="bead ' + s + dim + '" data-a="' + i + '"></i>';
+    }
+    return `<div class="qcard ${p === 100 ? 'done' : ''}" id="q${q.from}">
+      <div class="qhead"><b>${qLabel(q)}</b>
+        <span class="qbadge ${p === 100 ? 'done' : ''}">${q.range} · ${ar(p)}٪</span></div>
+      <div class="qbar"><i class="m" style="width:${p}%"></i><i class="r" style="width:${Math.min(rp, 100 - p)}%"></i></div>
+      <div class="beads">${beads}</div>
+      <div class="qfoot"><span>${p === 100 ? '✓ متقن' : marked ? 'قيد الحفظ · ' + ar(marked) + ' آية مسجّلة' : 'لم يبدأ'}</span><span>${ar(q.to - q.from + 1)} آية</span></div>
     </div>`;
   }).join('');
+  const f = [['all', 'الكل'], ['mem', 'متقن'], ['rev', 'مراجعة'], ['no', 'لم يُحفظ'], ['', 'لم يُسجّل']];
   $('#view').innerHTML = `
-  <div class="card">
-    <h3>خريطة الـ${ar(TOTAL)} آية</h3>
-    <div class="heat" id="heat">${cells}</div>
-    <div class="legend">
-      <span><u style="background:var(--green)"></u>متقن ${ar(countOf('mem'))}</span>
-      <span><u style="background:var(--gold)"></u>مراجعة ${ar(countOf('rev'))}</span>
-      <span><u style="background:rgba(217,108,95,.65)"></u>لم يُحفظ ${ar(countOf('no'))}</span>
-      <span><u style="background:rgba(255,255,255,.08)"></u>لم يُسجّل</span>
+  <div class="ov">
+    <div class="ov-top"><b>تقدّمك في السورة</b><small>${ar(memCount())} من ${ar(TOTAL)} آية</small></div>
+    <div class="ov-bar">${segs}</div>
+    <div class="ov-legend">
+      <span><u style="background:#57b39a"></u>ربع مكتمل</span>
+      <span><u style="background:#e9a860"></u>قيد الحفظ</span>
+      <span><u style="background:#f2eaf1"></u>لم يبدأ</span>
     </div>
-    <p class="hint">اضغطي على أي مربّع لتسجيل مقطع يبدأ من هذه الآية.</p>
   </div>
-  <div class="card"><h3>الأرباع <small>${ar(DATA.quarters.length)} ربعًا</small></h3>${qs}</div>
-  <button class="btn" id="markBtn2" style="margin-bottom:14px">✎ تسجيل حفظ جديد</button>
+  <div class="filters" id="filters">${f.map(x => `<button data-f="${x[0]}" class="${trackFilter === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <div id="qlist">${cards}</div>
+  <button class="btn" id="markBtn2" style="margin:4px 0 14px">✎ تسجيل حفظ جديد</button>
   ${nav('#/track')}`;
-  $('#heat').onclick = e => { const c = e.target.closest('i[data-a]'); if (c) markSheet(+c.dataset.a); };
+  $('#qlist').onclick = e => { const c = e.target.closest('.bead[data-a]'); if (c) markSheet(+c.dataset.a); };
   $('#markBtn2').onclick = () => markSheet(nextAyah() || 1);
+  $('#filters').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    trackFilter = b.dataset.f;
+    $$('.bead').forEach(el => {
+      const s = el.classList.contains('mem') ? 'mem' : el.classList.contains('rev') ? 'rev' : el.classList.contains('no') ? 'no' : '';
+      el.classList.toggle('dim', trackFilter !== 'all' && s !== trackFilter);
+    });
+    $$('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  };
+  $$('.ov-seg').forEach(s => s.onclick = () => {
+    const t = $('#q' + s.dataset.jump);
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 function renderMap() {
   setBar('خريطة السورة', 'عشرة مقاطع · ٥٨ موضوعًا');
   $('#view').innerHTML = `
   <div class="card">
-    <h3>الخريطة الذهنية</h3>
+    <h3>الخريطة الذهنية <small>اسحبي لتكبري</small></h3>
+    <div class="branch-chips">${DATA.branches.map(b => `<span style="border-color:${b.color}77">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
     <div class="map-wrap"><img src="map.svg" alt="خريطة سورة البقرة"></div>
-    <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#7b68d8">افتحيها بحجم كامل ↗</a>
+    <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#5a9bcc">افتحيها بحجم كامل ↗</a>
   </div>
   ${nav('#/map')}`;
 }
 
 function renderSections() {
   setBar('شرح السورة', 'المقاطع واللمسات البيانية');
-  const rows = DATA.topics.map((t, i) => `<div class="sec" style="--c:${DATA.branches[i] ? DATA.branches[i].color : '#c9922b'}">
+  const rows = DATA.topics.map((t, i) => `<div class="sec" style="--c:${DATA.branches[i] ? DATA.branches[i].color : '#ea8fae'}">
       <div class="sec-top"><b>${t.t}</b><small>${t.a}</small></div>
       <p>${t.l}</p>
     </div>`).join('');
-  const chips = arr => arr.map(x => '<span style="font-size:.72rem;padding:4px 9px;border-radius:99px;background:#fdf3e6;border:1px solid var(--line)">' + x.t + ' <i style="font-style:normal;color:#c9922b">' + x.a + '</i></span>').join('');
+  const chips = arr => arr.map(x => '<span class="chip">' + x.t + ' <i style="font-style:normal;color:#c2557f">' + x.a + '</i></span>').join('');
   $('#view').innerHTML = `
   <div class="card"><h3>أعلام السورة</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${chips(DATA.marks)}</div></div>
   <div class="card"><h3>أمثال السورة</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${chips(DATA.mathal)}</div></div>
