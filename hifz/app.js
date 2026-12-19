@@ -26,9 +26,20 @@ function setBar(t, s, back) {
 function toast(m) {
   const t = document.createElement('div');
   t.textContent = m;
-  t.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(232,184,75,.95);color:#141a2e;padding:9px 16px;border-radius:99px;font-size:.8rem;z-index:40';
+  t.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(232,184,75,.95);color:#3b2f14;padding:9px 16px;border-radius:99px;font-size:.8rem;z-index:40';
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 1800);
+}
+const DUAS = [
+  { h: 'وفّقكِ الله', b: 'كل آية تحفظينها نور يمشي معك.', a: '﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّذَّكِرٍ﴾', r: 'القمر ١٧' },
+  { h: 'ما شاء الله', b: 'خطوة صغيرة كل يوم، وبعد سنة تكونين من أهل القرآن.', a: '﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾', r: 'المزمل ٤' },
+  { h: 'بارك الله فيك', b: 'الحفظ الذي يثبت هو الذي يُراجَع، لا الذي يُبدأ.', a: '﴿إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ﴾', r: 'الحجر ٩' },
+  { h: 'أحسنتِ', b: 'القرآن لا يُنسى إلا بالترك، فعودي إليه كل يوم قليلًا.', a: '﴿اقْرَأْ وَرَبُّكَ الْأَكْرَمُ﴾', r: 'العلق ٣' },
+  { h: 'الله يفتح عليك', b: 'من ثبّت آية ثبّته الله، فلا تستعجلي النتيجة.', a: '﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾', r: 'طه ١١٤' }
+];
+function showDua(i) {
+  const d = DUAS[i % DUAS.length];
+  openSheet('<div class="dua"><div class="lamp">🏮</div><b>' + d.h + '</b><p>' + d.b + '</p><div class="ayah">' + d.a + '</div><div style="font-size:.72rem;color:#8b8299;margin-top:6px">' + d.r + '</div><button class="btn" style="margin-top:16px" data-close>تمام</button></div>');
 }
 function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheetWrap').hidden = false; }
 function closeSheet() { $('#sheetWrap').hidden = true; }
@@ -47,7 +58,7 @@ function ringHTML() {
     <circle cx="56" cy="56" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
     <circle cx="56" cy="56" r="${r}" fill="none" stroke="url(#g1)" stroke-width="9" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
-    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ec46b"/><stop offset="1" stop-color="#e8b84b"/></linearGradient></defs>
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ec46b"/><stop offset="1" stop-color="#c9922b"/></linearGradient></defs>
   </svg><div class="pct">${ar(pct())}٪</div></div>`;
 }
 
@@ -55,10 +66,11 @@ function renderHome() {
   setBar('حِفظ البقرة', 'إلى هناء… خطوة كل يوم');
   const nx = nextAyah();
   $('#view').innerHTML = `
+  <div class="deco"><span>☾</span><span>✿</span><span>🏮</span></div>
   <section class="hero">${ringHTML()}
     <div class="hero-txt"><b>${ar(memCount())} من ${ar(TOTAL)} آية متقنة</b>
       <span>${nx ? 'التالية لك: الآية ' + ar(nx) + ' — باقي ' + ar(TOTAL - memCount()) + ' آية' : 'تمّت السورة كاملة، تقبّل الله 🤍'}</span>
-      ${nx ? `<a href="../#/read/2/${nx}" style="display:inline-block;margin-top:8px;font-size:.74rem;color:#a99be8;text-decoration:none">اقرئي الآية التالية في المصحف ↗</a>` : ''}
+      ${nx ? `<a href="../#/read/2/${nx}" style="display:inline-block;margin-top:8px;font-size:.74rem;color:#7b68d8;text-decoration:none">اقرئي الآية التالية في المصحف ↗</a>` : ''}
     </div>
   </section>
   <div class="grid2">
@@ -67,6 +79,7 @@ function renderHome() {
     <div class="stat r"><b>${ar(countOf('no'))}</b><span>لم يُحفظ</span></div>
     <div class="stat"><b>${ar(TOTAL - memCount() - countOf('rev') - countOf('no'))}</b><span>لم يُسجّل</span></div>
   </div>
+  <div class="rose">حِفظٌ يُثبَّت… لا حِفظٌ يُبدأ</div>
   <div class="card">
     <h3>سجّلي حفظك <small>من آية إلى آية</small></h3>
     <button class="btn" id="markBtn">✎ سجّلي ما حفظتِه الآن</button>
@@ -74,12 +87,12 @@ function renderHome() {
   </div>
   <div class="card">
     <h3>خريطة السورة <small>١٠ مقاطع · ٥٨ موضوعًا</small></h3>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${DATA.branches.map(b => `<span style="font-size:.7rem;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid ${b.color}55;color:#dcd6c8">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${DATA.branches.map(b => `<span style="font-size:.7rem;padding:4px 9px;border-radius:99px;background:#fdf3e6;border:1px solid ${b.color}55;color:#5b5470">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
     <button class="btn ghost" data-go="#/map">افتحي الخريطة الذهنية</button>
   </div>
   <div class="card">
     <h3>خطة الحفظ <small>${ar(DATA.plan.days)} يومًا · ${ar(DATA.plan.perWeek)} آية/أسبوع</small></h3>
-    ${DATA.plan.daily.map((d, i) => '<div style="display:flex;gap:8px;align-items:center;font-size:.78rem;color:#cfc9bb;margin-bottom:6px"><b style="flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(232,184,75,.18);color:#f3d27a;font-size:.66rem">' + ar(i + 1) + '</b><span>' + d + '</span></div>').join('')}
+    ${DATA.plan.daily.map((d, i) => '<div style="display:flex;gap:8px;align-items:center;font-size:.78rem;color:#5b5470;margin-bottom:6px"><b style="flex:0 0 20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(232,184,75,.18);color:#a97a1f;font-size:.66rem">' + ar(i + 1) + '</b><span>' + d + '</span></div>').join('')}
   </div>
   ${nav('#/')}`;
   $('#markBtn').onclick = () => markSheet(nextAyah() || 1);
@@ -89,7 +102,7 @@ function markSheet(startAyah) {
   const from = startAyah || 1;
   const to = Math.min(TOTAL, from + 4);
   openSheet(`
-    <h3 style="margin:0 0 12px;color:#f3d27a;font-size:1rem">تسجيل حفظ</h3>
+    <h3 style="margin:0 0 12px;color:#a97a1f;font-size:1rem">تسجيل حفظ</h3>
     <div class="field"><label>من آية</label><input id="fromA" type="number" min="1" max="${TOTAL}" value="${from}"></div>
     <div class="field"><label>إلى آية</label><input id="toA" type="number" min="1" max="${TOTAL}" value="${to}"></div>
     <div class="row3" id="stateRow">
@@ -112,7 +125,9 @@ function markSheet(startAyah) {
     if (a > b) { const t = a; a = b; b = t; }
     a = Math.max(1, a); b = Math.min(TOTAL, b);
     for (let i = a; i <= b; i++) S[i] = st;
-    save(); closeSheet(); route(); toast('تم تسجيل ' + ar(b - a + 1) + ' آية');
+    save(); closeSheet(); route();
+    const p = pct();
+    if (p >= 100) showDua(0); else if (p >= 75) showDua(3); else if (p >= 50) showDua(2); else if (p >= 25) showDua(1); else showDua(4);
   };
 }
 
@@ -154,18 +169,18 @@ function renderMap() {
   <div class="card">
     <h3>الخريطة الذهنية</h3>
     <div class="map-wrap"><img src="map.svg" alt="خريطة سورة البقرة"></div>
-    <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#a99be8">افتحيها بحجم كامل ↗</a>
+    <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#7b68d8">افتحيها بحجم كامل ↗</a>
   </div>
   ${nav('#/map')}`;
 }
 
 function renderSections() {
   setBar('شرح السورة', 'المقاطع واللمسات البيانية');
-  const rows = DATA.topics.map((t, i) => `<div class="sec" style="--c:${DATA.branches[i] ? DATA.branches[i].color : '#e8b84b'}">
+  const rows = DATA.topics.map((t, i) => `<div class="sec" style="--c:${DATA.branches[i] ? DATA.branches[i].color : '#c9922b'}">
       <div class="sec-top"><b>${t.t}</b><small>${t.a}</small></div>
       <p>${t.l}</p>
     </div>`).join('');
-  const chips = arr => arr.map(x => '<span style="font-size:.72rem;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)">' + x.t + ' <i style="font-style:normal;color:#e8b84b">' + x.a + '</i></span>').join('');
+  const chips = arr => arr.map(x => '<span style="font-size:.72rem;padding:4px 9px;border-radius:99px;background:#fdf3e6;border:1px solid var(--line)">' + x.t + ' <i style="font-style:normal;color:#c9922b">' + x.a + '</i></span>').join('');
   $('#view').innerHTML = `
   <div class="card"><h3>أعلام السورة</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${chips(DATA.marks)}</div></div>
   <div class="card"><h3>أمثال السورة</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${chips(DATA.mathal)}</div></div>
