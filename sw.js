@@ -1,4 +1,4 @@
-const CACHE = 'qalbik-v43';
+const CACHE = 'qalbik-v44';
 const CORE = [
   './', 'index.html', 'styles.css', 'fonts.css', 'app.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'data/chapters.json', 'data/quran/1.json'
