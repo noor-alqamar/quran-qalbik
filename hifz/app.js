@@ -249,6 +249,9 @@ function renderMap() {
     <a href="map.svg" target="_blank" style="display:inline-block;margin-top:10px;font-size:.75rem;color:#5a9bcc">افتحيها بحجم كامل ↗</a>
   </div>
   ${nav('#/map')}`;
+  const wrap = $('.map-wrap'), im = wrap.querySelector('img');
+  const centre = () => { wrap.scrollLeft = Math.max(0, (im.offsetWidth - wrap.clientWidth) / 2); };
+  if (im.complete) centre(); else im.onload = centre;
 }
 
 function renderSections() {

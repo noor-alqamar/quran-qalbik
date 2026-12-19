@@ -174,7 +174,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   background:linear-gradient(120deg,#fdeef4,#eaf5fd);border-radius:16px;padding:12px 14px}
 
 /* ===== map / sections ===== */
-.map-wrap{border-radius:18px;overflow:auto;background:linear-gradient(160deg,#fff,#fdf5f9 50%,#eff8fd);
+.map-wrap{direction:ltr;border-radius:18px;overflow:auto;background:linear-gradient(160deg,#fff,#fdf5f9 50%,#eff8fd);
   border:1px solid var(--line2);padding:6px;max-height:70vh}
 .map-wrap img{display:block;width:1400px;max-width:none;height:auto}
 @media(min-width:760px){.map-wrap img{width:100%}}
