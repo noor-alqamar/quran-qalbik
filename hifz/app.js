@@ -4,6 +4,7 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = n => String(n).replace(/\d/g, d => AR[+d]);
 const TOTAL = 286;
+const APP_VER = '٣';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('hifz_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('hifz_' + k, JSON.stringify(v)); } catch (e) {} }
@@ -205,6 +206,7 @@ function renderHome() {
   </div>
   <p class="hint" style="text-align:center;margin:-2px 0 12px">دوسي على أي كارت يطلعلك آية أو جملة تشجّعك ✦</p>
   <div class="rose">حِفظٌ يُثبَّت… لا حِفظٌ يُبدأ</div>
+  <p class="ver">إصدار ${APP_VER} · ${ar(SP_AYAT.length)} آية محفزة و${ar(SP_LINES.length)} جملة</p>
   <div class="card">
     <h3>سجّلي حفظك <small>من آية إلى آية</small></h3>
     <button class="btn" id="markBtn">✎ سجّلي ما حفظتِه الآن</button>

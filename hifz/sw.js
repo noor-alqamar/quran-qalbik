@@ -1,4 +1,4 @@
-const CACHE = 'hifz-v2';
+const CACHE = 'hifz-v3';
 const CORE = ['./', './index.html', './styles.css', './app.js', './data.json', './map.svg',
   './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 self.addEventListener('install', e => {
@@ -14,7 +14,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
+  const net = isDoc ? fetch(req, { cache: 'no-store' }) : fetch(req);
+  e.respondWith(net.then(res => {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
     return res;

@@ -219,3 +219,5 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 .spark-line{font-size:.85rem;color:#5f5875;line-height:1.95;margin-bottom:16px}
 .spark-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .spark-actions .btn{width:auto}
+
+.ver{text-align:center;font-size:.62rem;color:#a79fb8;margin:0 0 14px;letter-spacing:.2px}
