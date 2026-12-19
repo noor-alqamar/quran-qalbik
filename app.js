@@ -111,6 +111,7 @@ async function renderHome() {
   const cards = [
     { ico: '﷽', t: 'المصحف', s: 'القرآن كاملًا وأحكام التجويد على كل كلمة', href: '#/read/1' },
     { ico: '❖', t: 'التفسير', s: 'أصح التفاسير: الميسر، السعدي، ابن كثير، الطبري', href: '#/tafsir/1' },
+    { ico: '◈', t: 'مخطط السورة', s: 'خريطة موضوعات السورة ومقاطعها للمراجعة والحفظ', href: '#/map/2' },
     { ico: '✦', t: 'أحكام التجويد', s: 'شرح مختصر لكل حكم مع لونه', href: '#/rules' },
     { ico: '☾', t: 'متابعة القراءة', s: last ? `${chapters[last.s - 1].name} — الآية ${ar(last.a)}` : 'ابدئي من الفاتحة', href: last ? `#/read/${last.s}/${last.a}` : '#/read/1' },
   ];
@@ -434,6 +435,35 @@ function renderRules() {
   $('#view').innerHTML = `<p class="tafsir-note">في المصحف تُلوَّن الحروف بحسب حكمها، ويمكن إظهار اسم الحكم فوق كل كلمة من زر «الأحكام» أعلى الصفحة، والضغط على أي كلمة يعرض حكمها.</p>${groups}`;
 }
 
+/* ---------------- surah mind map ---------------- */
+async function renderMap(n) {
+  const chapters = await getChapters();
+  const c = chapters[n - 1];
+  setBar('مخطط السورة', `سورة ${c.name} · ${ar(c.ayat)} آية · ${c.place}`, [
+    { label: 'التفسير', onClick: () => { location.hash = `#/tafsir/${n}`; } }
+  ], '#/');
+  const m = await loadJSON(`data/map/${n}.json`).catch(() => null);
+  if (!m) { $('#view').innerHTML = `<div class="empty">مخطط سورة ${c.name} قيد الإعداد.</div>`; return; }
+  const days = Math.ceil(c.ayat / 3);
+  const nodes = m.branches.map(b => `
+    <div class="map-node" style="--c:${b.color}">
+      <button class="map-head" data-go="#/read/${n}/${b.from}">
+        <span class="map-num">${ar(b.id)}</span>
+        <span class="map-ttl"><b>${b.t}</b><small>الآيات ${ar(b.from)} – ${ar(b.to)}</small></span>
+      </button>
+      ${b.sum ? `<p class="map-sum">${b.sum}</p>` : ''}
+      <div class="map-subs">${(b.sub || []).map(x => `<span class="map-sub">${x.t}${x.a ? `<i>${x.a}</i>` : ''}</span>`).join('')}</div>
+    </div>`).join('');
+  $('#view').innerHTML = `
+    <div class="map-hero">
+      <div class="map-core"><b>سورة ${c.name}</b><small>${ar(c.ayat)} آية · ${c.place}</small></div>
+      <p class="map-theme">${m.theme}</p>
+      <p class="map-plan">${ar(m.branches.length)} مقاطع · وبتلات آيات في اليوم تحتاج ${ar(days)} يومًا</p>
+    </div>
+    <div class="map-trunk">${nodes}</div>
+    <p class="tafsir-note">اضغطي على أي مقطع ليُفتح من أول آية فيه. التقسيم مبني على مقاطع السورة الموضوعية: كل مقطع فكرة واحدة تكمّل اللي قبلها.</p>`;
+}
+
 /* ---------------- router ---------------- */
 function storyBlock(txt) {
   if (!txt) return '';
@@ -493,6 +523,7 @@ async function route() {
     if (parts[0] === 'read') return renderRead(+parts[1] || 1, parts[2] ? +parts[2] : null);
     if (parts[0] === 'tafsir') return renderTafsir(+parts[1] || null);
     if (parts[0] === 'rules') return renderRules();
+    if (parts[0] === 'map') return renderMap(+parts[1] || 2);
     return renderHome();
   } catch (err) {
     $('#view').innerHTML = `<div class="empty">تعذّر تحميل الصفحة. تأكدي من الاتصال ثم أعيدي المحاولة.</div>`;

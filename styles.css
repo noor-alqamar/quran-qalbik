@@ -282,3 +282,30 @@ body:not(.labels) .ayah-text .w .rl{visibility:hidden}
 .story-label{color:var(--gold);font-size:.72rem;margin-bottom:6px}
 .ayah-story .story-body{font-family:'Amiri Quran','Tajawal',serif;font-size:calc(.98rem * var(--scale));line-height:1.95;color:var(--ink);text-align:justify}
 .ayah-story .story-btn{margin-top:9px}
+
+/* ---------- surah mind map ---------- */
+.map-hero{margin:14px 0 18px;padding:18px 16px;border-radius:22px;text-align:center;
+  background:radial-gradient(120% 140% at 50% 0%,rgba(232,184,75,.16),rgba(20,26,54,.9) 60%);
+  border:1px solid rgba(232,184,75,.34);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.map-core b{display:block;font-size:1.5rem;color:#e8b84b;letter-spacing:.5px}
+.map-core small{display:block;margin-top:6px;color:#c9c4b4;font-size:.82rem}
+.map-theme{margin:12px 4px 0;line-height:2;font-size:.95rem;color:#efe9dc}
+.map-plan{margin:10px 0 0;font-size:.78rem;color:#9d97a8}
+.map-trunk{position:relative;padding-right:26px;margin-bottom:10px}
+.map-trunk:before{content:'';position:absolute;top:8px;bottom:8px;right:11px;width:2px;
+  background:linear-gradient(180deg,rgba(232,184,75,.55),rgba(143,124,240,.35),rgba(232,184,75,.15))}
+.map-node{position:relative;margin-bottom:14px;padding:13px 14px;border-radius:18px;
+  background:rgba(17,23,48,.82);border:1px solid rgba(255,255,255,.07);border-right:3px solid var(--c,#e8b84b)}
+.map-node:before{content:'';position:absolute;right:-21px;top:22px;width:12px;height:12px;border-radius:50%;
+  background:var(--c,#e8b84b);box-shadow:0 0 0 4px rgba(8,13,28,.9),0 0 12px var(--c,#e8b84b)}
+.map-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;
+  color:inherit;font:inherit;text-align:right;cursor:pointer}
+.map-num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;
+  background:rgba(255,255,255,.07);color:var(--c,#e8b84b);border:1px solid var(--c,#e8b84b)}
+.map-ttl b{display:block;font-size:1rem;color:#f4efe3}
+.map-ttl small{display:block;margin-top:3px;font-size:.74rem;color:#9d97a8}
+.map-sum{margin:10px 0 0;font-size:.86rem;line-height:1.9;color:#cfc9bb}
+.map-subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.map-sub{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;
+  font-size:.76rem;color:#e6e0d2;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08)}
+.map-sub i{font-style:normal;color:var(--c,#e8b84b);font-size:.72rem}
