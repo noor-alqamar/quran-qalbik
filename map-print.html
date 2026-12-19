@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مخطط سورة البقرة</title>
+<style>
+@page { size: A4 portrait; margin: 14mm 12mm; }
+* { box-sizing: border-box; }
+body { font-family: "Amiri","Scheherazade New","Noto Naskh Arabic",serif; color:#1c2340; margin:0;
+  background:#fff; font-size:11pt; }
+h1 { font-size:26pt; margin:0 0 2mm; color:#8a6a12; text-align:center; letter-spacing:1px; }
+.sub { text-align:center; color:#5b6480; font-size:10pt; margin-bottom:6mm; }
+.theme { border:1.2pt solid #d8b45a; background:#fdf7e6; border-radius:4mm; padding:5mm 6mm;
+  font-size:12pt; line-height:1.9; text-align:center; margin-bottom:7mm; }
+.plan { text-align:center; color:#7a7285; font-size:9.5pt; margin:-3mm 0 6mm; }
+.branch { display:flex; gap:4mm; margin-bottom:5mm; break-inside:avoid; page-break-inside:avoid; }
+.num { flex:0 0 11mm; height:11mm; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:12pt; color:#fff; }
+.body { flex:1; border-right:1.2pt solid #e3dcc8; padding-right:4mm; }
+.ttl { display:flex; justify-content:space-between; align-items:baseline; gap:4mm; }
+.ttl b { font-size:14pt; color:#1c2340; }
+.ttl small { font-size:9pt; color:#8a8397; white-space:nowrap; }
+.sum { font-size:10.5pt; line-height:1.85; color:#3d4560; margin:1.5mm 0 2mm; }
+.chips { display:flex; flex-wrap:wrap; gap:2mm; }
+.chip { font-size:9pt; padding:1mm 2.5mm; border-radius:3mm; background:#f2f1ee; border:0.6pt solid #e2ded4; color:#3a3f52; }
+.chip i { font-style:normal; color:#8a6a12; }
+.foot { margin-top:6mm; border-top:0.8pt solid #e3dcc8; padding-top:3mm; font-size:9pt; color:#8a8397; text-align:center; }
+</style></head><body>
+<h1>مخطط سورة البقرة</h1>
+<div class="sub" id="sub"></div>
+<div class="theme" id="theme"></div>
+<div class="plan" id="plan"></div>
+<div id="branches"></div>
+<div class="foot">مخطط موضوعات السورة · من تطبيق «إلى هناء… القرآن قلبك»</div>
+<script>
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+fetch('data/map/2.json').then(r => r.json()).then(m => {
+  document.getElementById('sub').textContent = `سورة ${m.name} · ${ar(m.ayat)} آية · ${m.place}`;
+  document.getElementById('theme').textContent = m.theme;
+  document.getElementById('plan').textContent = `${ar(m.branches.length)} مقاطع · وبتلات آيات في اليوم تحتاج ${ar(Math.ceil(m.ayat/3))} يومًا`;
+  document.getElementById('branches').innerHTML = m.branches.map(b => `
+    <div class="branch">
+      <div class="num" style="background:${b.color}">${ar(b.id)}</div>
+      <div class="body">
+        <div class="ttl"><b>${b.t}</b><small>الآيات ${ar(b.from)} – ${ar(b.to)}</small></div>
+        <div class="sum">${b.sum || ''}</div>
+        <div class="chips">${(b.sub||[]).map(x => `<span class="chip">${x.t}${x.a ? ` <i>${x.a}</i>` : ''}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  document.title = 'مخطط سورة البقرة';
+});
+</script></body></html>

@@ -440,7 +440,8 @@ async function renderMap(n) {
   const chapters = await getChapters();
   const c = chapters[n - 1];
   setBar('مخطط السورة', `سورة ${c.name} · ${ar(c.ayat)} آية · ${c.place}`, [
-    { label: 'التفسير', onClick: () => { location.hash = `#/tafsir/${n}`; } }
+    { label: 'التفسير', onClick: () => { location.hash = `#/tafsir/${n}`; } },
+    { label: '⬇ PDF', onClick: () => window.open(`data/map/${n}.pdf`, '_blank') }
   ], '#/');
   const m = await loadJSON(`data/map/${n}.json`).catch(() => null);
   if (!m) { $('#view').innerHTML = `<div class="empty">مخطط سورة ${c.name} قيد الإعداد.</div>`; return; }
