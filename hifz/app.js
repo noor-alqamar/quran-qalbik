@@ -45,6 +45,61 @@ function showDua(i) {
   const d = DUAS[i % DUAS.length];
   openSheet('<div class="dua"><div class="lamp">☾</div><b>' + d.h + '</b><p>' + d.b + '</p><div class="ayah">' + d.a + '</div><div style="font-size:.7rem;color:#8d87a1;margin-top:8px">' + d.r + '</div><button class="btn" style="margin-top:16px" data-close>تمام</button></div>');
 }
+const SP_AYAT = [
+  { a: '﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّذَّكِرٍ﴾', r: 'القمر ١٧' },
+  { a: '﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾', r: 'الشرح ٥' },
+  { a: '﴿وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا﴾', r: 'العنكبوت ٦٩' },
+  { a: '﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾', r: 'البقرة ١٥٢' },
+  { a: '﴿وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ﴾', r: 'البقرة ١٨٦' },
+  { a: '﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾', r: 'طه ١١٤' },
+  { a: '﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾', r: 'الطلاق ٣' },
+  { a: '﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾', r: 'المزمل ٤' },
+  { a: '﴿اقْرَأْ وَرَبُّكَ الْأَكْرَمُ﴾', r: 'العلق ٣' },
+  { a: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾', r: 'الرعد ٢٨' },
+  { a: '﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ﴾', r: 'الزمر ٩' },
+  { a: '﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾', r: 'المجادلة ١١' },
+  { a: '﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾', r: 'البقرة ٢٨٦' },
+  { a: '﴿سَنُقْرِئُكَ فَلَا تَنسَى﴾', r: 'الأعلى ٦' },
+  { a: '﴿وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ﴾', r: 'الإسراء ٨٢' },
+  { a: '﴿إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ﴾', r: 'الحجر ٩' }
+];
+const SP_LINES = [
+  'إنت مش لازم تخلص النهاردة، إنت لازم تبدأ.',
+  'كل آية بتحفظها بتفضل معاك العمر كله.',
+  'لو الدنيا زحمتك، ارجع للآية اللي وقفت عندها، هتلاقيها أسهل من أول مرة.',
+  'المراجعة نص الحفظ، مش زيادة عليه.',
+  'مفيش تعب في القرآن بيروح هدر.',
+  'إنت أقرب للهدف مما إنت فاكر.',
+  'خطوة صغيرة كل يوم أحسن من قفزة مرة في الشهر.',
+  'ربنا شايف تعبك، وإن محدش شايفه.',
+  'لو نسيت آية، ده مش فشل، ده دعوة إنك ترجع لها.',
+  'الثبات أصعب من البداية، وإنت بتثبت.',
+  'اللي بتحفظه النهاردة هيكون نور في قلبك بكرة.',
+  'خد نفس، اشرب مية، وارجع كمّل. الحفظ بيحب اللي بيرجع.',
+  'إنت بتعمل حاجة نفسك فيها كبيرة، وده يستاهل.',
+  'قرآن في صدرك = راحة في قلبك.',
+  'متقارنش نفسك بحد، قارن نفسك بإمبارح.',
+  'كل آية خلصتها كانت أصلها صعبة في الأول.'
+];
+let spN = 0;
+const hashStr = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 9973; return h; };
+function openSpark(title, sub) {
+  spN++;
+  const seed = hashStr(title || '') + spN;
+  const ay = SP_AYAT[seed % SP_AYAT.length];
+  const ln = SP_LINES[(seed * 7) % SP_LINES.length];
+  openSheet('<div class="spark">'
+    + '<div class="spark-top"><span class="spark-star">✦</span><b>' + (title || 'حِفظ البقرة') + '</b>'
+    + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
+    + '<div class="spark-ayah">' + ay.a + '</div>'
+    + '<div class="spark-ref">' + ay.r + '</div>'
+    + '<div class="spark-line">' + ln + '</div>'
+    + '<div class="spark-actions"><button class="btn ghost" id="spNext">آية تانية ✦</button>'
+    + '<button class="btn" data-close>تمام</button></div></div>');
+  const nx = $('#spNext');
+  if (nx) nx.onclick = () => openSpark(title, sub);
+}
+
 function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheetWrap').hidden = false; }
 function closeSheet() { $('#sheetWrap').hidden = true; }
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
@@ -85,6 +140,7 @@ function renderHome() {
     <div class="stat r"><b>${ar(countOf('no'))}</b><span>لم يُحفظ</span></div>
     <div class="stat s"><b>${ar(TOTAL - memCount() - countOf('rev') - countOf('no'))}</b><span>لم يُسجّل</span></div>
   </div>
+  <p class="hint" style="text-align:center;margin:-2px 0 12px">دوسي على أي كارت يطلعلك آية أو جملة تشجّعك ✦</p>
   <div class="rose">حِفظٌ يُثبَّت… لا حِفظٌ يُبدأ</div>
   <div class="card">
     <h3>سجّلي حفظك <small>من آية إلى آية</small></h3>
@@ -102,6 +158,12 @@ function renderHome() {
   </div>
   ${nav('#/')}`;
   $('#markBtn').onclick = () => markSheet(nextAyah() || 1);
+  const hero = $('.hero');
+  if (hero) hero.onclick = e => { if (e.target.closest('a')) return; openSpark('حِفظ البقرة', ar(memCount()) + ' من ' + ar(TOTAL) + ' آية متقنة'); };
+  $$('.stat').forEach(el => {
+    const label = $('span', el) ? $('span', el).textContent : '';
+    el.onclick = () => openSpark(label || 'حِفظ البقرة', $('b', el) ? $('b', el).textContent + ' آية' : '');
+  });
 }
 
 function markSheet(startAyah, endAyah) {
@@ -218,11 +280,21 @@ function renderTrack() {
       <span><u style="background:#f2eaf1"></u>لم يبدأ</span>
     </div>
   </div>
+  <p class="hint" style="text-align:center;margin:0 0 8px">دوسي على عنوان أي ربع يطلعلك آية ✦</p>
   <div class="filters" id="filters">${f.map(x => `<button data-f="${x[0]}" class="${trackFilter === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <div id="qlist">${cards}</div>
   <button class="btn" id="markBtn2" style="margin:4px 0 14px">✎ تسجيل حفظ جديد</button>
   ${nav('#/track')}`;
-  $('#qlist').onclick = e => { const c = e.target.closest('.bead[data-a]'); if (c) markSheet(+c.dataset.a); };
+  $('#qlist').onclick = e => {
+    const c = e.target.closest('.bead[data-a]');
+    if (c) { markSheet(+c.dataset.a); return; }
+    const h = e.target.closest('.qhead');
+    if (h) {
+      const card = h.closest('.qcard');
+      const q = DATA.quarters.find(x => card && card.id === 'q' + x.from);
+      if (q) openSpark(qLabel(q), 'آيات ' + q.range + ' · ' + ar(qPct(q)) + '٪ متقن');
+    }
+  };
   $('#markBtn2').onclick = () => markSheet(nextAyah() || 1);
   $('#filters').onclick = e => {
     const b = e.target.closest('[data-f]'); if (!b) return;
@@ -245,16 +317,16 @@ function renderMap() {
   setBar('خريطة السورة', `عشرة مقاطع · ${ar(subCount())} موضوعًا`);
   $('#view').innerHTML = `
   <div class="card">
-    <h3>الخريطة الذهنية <small>دوسي تكبير أو كبّري بإصبعين</small></h3>
-    <div class="branch-chips">${DATA.branches.map(b => `<span style="border-color:${b.color}77">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
-    <div class="map-wrap" id="mapWrap"><img id="mapImg" src="map.svg" alt="خريطة سورة البقرة"></div>
+    <h3>الخريطة الذهنية <small>دوسي على أي فرع أو موضوع يطلعلك آية</small></h3>
+    <div class="branch-chips" id="branchChips">${DATA.branches.map(b => `<span data-b="${b.id}" style="border-color:${b.color}77">${ar(b.id)}. ${b.t}</span>`).join('')}</div>
+    <div class="map-wrap" id="mapWrap"><div class="map-load">بتحمّل الخريطة…</div></div>
     <div class="map-actions">
       <button class="btn ghost" id="zoomBtn">تكبير الخريطة</button>
       <a href="map.svg" target="_blank">حجم كامل ↗</a>
     </div>
   </div>
   ${nav('#/map')}`;
-  const wrap = $('#mapWrap'), im = $('#mapImg'), zb = $('#zoomBtn');
+  const wrap = $('#mapWrap'), zb = $('#zoomBtn');
   const centre = () => {
     wrap.scrollLeft = Math.max(0, (wrap.scrollWidth - wrap.clientWidth) / 2);
     wrap.scrollTop = Math.max(0, (wrap.scrollHeight - wrap.clientHeight) / 2);
@@ -265,7 +337,24 @@ function renderMap() {
     if (on) { centre(); setTimeout(centre, 60); setTimeout(centre, 240); }
     else { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
   };
-  im.addEventListener('load', () => { if (wrap.classList.contains('zoom')) centre(); });
+  const bindMap = () => {
+    wrap.querySelectorAll('[data-t]').forEach(el => {
+      el.onclick = ev => { ev.stopPropagation(); openSpark(el.dataset.t, el.dataset.a || ''); };
+    });
+  };
+  fetch('map.svg').then(r => r.text()).then(svg => {
+    wrap.innerHTML = svg;
+    const s = wrap.querySelector('svg');
+    if (s) { s.removeAttribute('width'); s.removeAttribute('height'); }
+    bindMap();
+    if (wrap.classList.contains('zoom')) centre();
+  }).catch(() => { wrap.innerHTML = '<img src="map.svg" alt="خريطة سورة البقرة">'; });
+  $('#branchChips').onclick = e => {
+    const sp = e.target.closest('[data-b]');
+    if (!sp) return;
+    const b = DATA.branches.find(x => x.id === +sp.dataset.b);
+    if (b) openSpark(b.t, 'الآيات ' + ar(b.from) + ' – ' + ar(b.to));
+  };
 }
 
 function renderSections() {
@@ -280,6 +369,10 @@ function renderSections() {
   <div class="card"><h3>أمثال السورة</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${chips(DATA.mathal)}</div></div>
   <div class="card"><h3>المقاطع واللمسات البيانية</h3>${rows}</div>
   ${nav('#/sections')}`;
+  $$('.sec').forEach(el => {
+    const top = $('.sec-top', el);
+    if (top) top.onclick = () => openSpark($('b', top).textContent, $('small', top).textContent);
+  });
 }
 
 function route() {

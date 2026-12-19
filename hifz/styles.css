@@ -177,13 +177,16 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 .map-wrap{direction:ltr;border-radius:18px;overflow:auto;background:linear-gradient(160deg,#fff,#fdf5f9 50%,#eff8fd);
   border:1px solid var(--line2);padding:6px;max-height:72vh}
 .map-wrap img{display:block;width:100%;height:auto}
+.map-wrap svg{display:block;width:100%;height:auto}
+.map-load{font-size:.76rem;color:var(--mut);padding:24px 0;text-align:center}
 .map-wrap.zoom img{width:1500px;max-width:none}
+.map-wrap.zoom svg{width:1500px;max-width:none}
 @media(min-width:760px){.map-wrap.zoom img{width:100%}}
 .map-actions{display:flex;gap:8px;align-items:center;margin-top:10px}
 .map-actions .btn{width:auto;flex:1;padding:11px 14px;font-size:.8rem}
 .map-actions a{font-size:.72rem;color:#5a9bcc;white-space:nowrap}
 .branch-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.branch-chips span{font-size:.68rem;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#5f5875}
+.branch-chips span{cursor:pointer;font-size:.68rem;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:#5f5875}
 
 .sec{background:#fff;border:1px solid var(--line);border-right:3px solid var(--c,var(--pink));border-radius:16px;
   padding:11px 12px;margin-bottom:8px}
@@ -200,3 +203,19 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 .nav button b{font-size:1.05rem;line-height:1;font-weight:400}
 .nav button.on{color:#c2557f}
 .nav button.on b{filter:drop-shadow(0 3px 6px rgba(210,105,143,.35))}
+
+/* ===== tap-to-encourage ===== */
+#mapWrap [data-t]{cursor:pointer}
+#mapWrap [data-t]:active{opacity:.7}
+.stat,.qhead,.sec-top,.hero{cursor:pointer}
+.spark{text-align:center;padding:2px 0 0}
+.spark-top{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:12px}
+.spark-star{font-size:1.05rem;color:#e2a24a}
+.spark-top b{font-size:1rem;color:#b8537c;font-weight:800}
+.spark-top small{font-size:.7rem;color:var(--mut)}
+.spark-ayah{font-size:1.02rem;line-height:2.15;color:#463355;background:linear-gradient(160deg,#fff,#fdf3f8);
+  border:1px solid #f3e0ea;border-radius:18px;padding:15px 12px}
+.spark-ref{font-size:.7rem;color:#8d87a1;margin:7px 0 13px}
+.spark-line{font-size:.85rem;color:#5f5875;line-height:1.95;margin-bottom:16px}
+.spark-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spark-actions .btn{width:auto}
