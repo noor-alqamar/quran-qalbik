@@ -63,7 +63,7 @@ function ringHTML() {
     <circle cx="58" cy="58" r="${r}" fill="none" stroke="url(#g1)" stroke-width="10" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
     <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8fae"/><stop offset="1" stop-color="#5a9bcc"/></linearGradient></defs>
-  </svg><div class="pct">${ar(pct())}<small>٪ متقن</small></div></div>`;
+  </svg><div class="pct">${ar(pct())}<small>٪</small></div></div>`;
 }
 
 function renderHome() {
