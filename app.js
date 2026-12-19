@@ -435,34 +435,109 @@ function renderRules() {
   $('#view').innerHTML = `<p class="tafsir-note">في المصحف تُلوَّن الحروف بحسب حكمها، ويمكن إظهار اسم الحكم فوق كل كلمة من زر «الأحكام» أعلى الصفحة، والضغط على أي كلمة يعرض حكمها.</p>${groups}`;
 }
 
-/* ---------------- surah mind map ---------------- */
+/* ---------------- surah mind map + memorisation ---------------- */
 async function renderMap(n) {
   const chapters = await getChapters();
   const c = chapters[n - 1];
   setBar('مخطط السورة', `سورة ${c.name} · ${ar(c.ayat)} آية · ${c.place}`, [
-    { label: 'التفسير', onClick: () => { location.hash = `#/tafsir/${n}`; } },
-    { label: '⬇ PDF', onClick: () => window.open(`data/map/${n}.pdf`, '_blank') }
+    { label: 'التفسير', onClick: () => { location.hash = `#/tafsir/${n}`; } }
   ], '#/');
   const m = await loadJSON(`data/map/${n}.json`).catch(() => null);
   if (!m) { $('#view').innerHTML = `<div class="empty">مخطط سورة ${c.name} قيد الإعداد.</div>`; return; }
-  const days = Math.ceil(c.ayat / 3);
-  const nodes = m.branches.map(b => `
-    <div class="map-node" style="--c:${b.color}">
-      <button class="map-head" data-go="#/read/${n}/${b.from}">
-        <span class="map-num">${ar(b.id)}</span>
-        <span class="map-ttl"><b>${b.t}</b><small>الآيات ${ar(b.from)} – ${ar(b.to)}</small></span>
-      </button>
-      ${b.sum ? `<p class="map-sum">${b.sum}</p>` : ''}
-      <div class="map-subs">${(b.sub || []).map(x => `<span class="map-sub">${x.t}${x.a ? `<i>${x.a}</i>` : ''}</span>`).join('')}</div>
-    </div>`).join('');
+
+  const KEY = 'mem' + n;
+  const mem = store.get(KEY, {});
+  const total = m.quarters.length;
+  const count = st => m.quarters.filter(q => mem[q.h + '-' + q.r] === st).length;
+
+  const rows = [1, 2, 3, 4, 5].map(h => {
+    const qs = m.quarters.filter(q => q.h === h);
+    if (!qs.length) return '';
+    return `<div class="hizb">
+      <div class="hizb-lbl"><b>الحزب ${ar(h)}</b><small>حزب ${ar(h)}</small></div>
+      <div class="hizb-cells">${qs.map(q => {
+        const st = mem[q.h + '-' + q.r] || '';
+        return `<div class="q" data-key="${q.h}-${q.r}" data-st="${st}">
+          <div class="q-top"><span class="q-nm">الربع ${['الأول','الثاني','الثالث','الرابع'][q.r - 1]}</span><span class="q-rg">الآيات ${q.range}</span></div>
+          <div class="q-states">
+            <button data-set="mem" class="${st === 'mem' ? 'on' : ''}">متقن</button>
+            <button data-set="rev" class="${st === 'rev' ? 'on' : ''}">مراجعة</button>
+            <button data-set="no" class="${st === 'no' ? 'on' : ''}">لم يُحفظ</button>
+          </div>
+          <input class="q-note" data-note placeholder="ملاحظة…" value="${escapeHtml(mem['n' + q.h + '-' + q.r] || '')}">
+        </div>`;
+      }).join('')}</div></div>`;
+  }).join('');
+
+  const topics = m.topics.map(t => `<tr><td class="tt">${t.t}</td><td class="ta">${t.a}</td><td class="tl">${t.l}</td></tr>`).join('');
+  const weeks = m.plan.weeks.map(w => `<tr><td>${w.days}</td><td>${w.hifz}</td><td>${w.rev}</td></tr>`).join('');
+  const tags = arr => arr.map(x => `<span class="map-sub">${x.t}${x.a ? `<i>${x.a}</i>` : ''}</span>`).join('');
+
   $('#view').innerHTML = `
-    <div class="map-hero">
-      <div class="map-core"><b>سورة ${c.name}</b><small>${ar(c.ayat)} آية · ${c.place}</small></div>
-      <p class="map-theme">${m.theme}</p>
-      <p class="map-plan">${ar(m.branches.length)} مقاطع · وبتلات آيات في اليوم تحتاج ${ar(days)} يومًا</p>
-    </div>
-    <div class="map-trunk">${nodes}</div>
-    <p class="tafsir-note">اضغطي على أي مقطع ليُفتح من أول آية فيه. التقسيم مبني على مقاطع السورة الموضوعية: كل مقطع فكرة واحدة تكمّل اللي قبلها.</p>`;
+  <section class="mblock">
+    <h3 class="mtitle">الخريطة الذهنية</h3>
+    <div class="map-scroll"><img class="map-img" src="data/map/${n}.svg" alt="خريطة سورة ${c.name}"></div>
+    <a class="map-open" href="data/map/${n}.svg" target="_blank">افتحيها بحجم كامل ↗</a>
+  </section>
+
+  <section class="mblock">
+    <h3 class="mtitle">لوحة الحفظ <small id="memStat">${ar(count('mem'))} من ${ar(total)} متقن</small></h3>
+    <div class="mem-bar"><i style="width:${Math.round(count('mem') / total * 100)}%"></i></div>
+    <div class="mem-legend"><span class="lg mem">متقن ${ar(count('mem'))}</span><span class="lg rev">مراجعة ${ar(count('rev'))}</span><span class="lg no">لم يُحفظ ${ar(count('no'))}</span></div>
+    <div id="memGrid">${rows}</div>
+  </section>
+
+  <section class="mblock">
+    <h3 class="mtitle">جدول الموضوعات واللمسات البيانية</h3>
+    <div class="tbl-wrap"><table class="mtbl"><thead><tr><th>الموضوع</th><th>الآية</th><th>اللمسة البيانية</th></tr></thead><tbody>${topics}</tbody></table></div>
+  </section>
+
+  <section class="mblock">
+    <h3 class="mtitle">خطة الحفظ <small>${ar(m.plan.days)} يومًا · ${ar(m.plan.perWeek)} آية في الأسبوع</small></h3>
+    <div class="tbl-wrap"><table class="mtbl plan"><thead><tr><th>الأيام</th><th>مقدار الحفظ</th><th>المراجعة</th></tr></thead><tbody>${weeks}</tbody></table></div>
+    <div class="daily">${m.plan.daily.map((d, i) => `<div class="step"><b>${ar(i + 1)}</b><span>${d}</span></div>`).join('')}</div>
+  </section>
+
+  <section class="mblock">
+    <h3 class="mtitle">أعلام السورة</h3><div class="map-subs">${tags(m.marks)}</div>
+    <h3 class="mtitle" style="margin-top:16px">أمثال السورة</h3><div class="map-subs">${tags(m.mathal)}</div>
+    <h3 class="mtitle" style="margin-top:16px">أرقام في السورة</h3>
+    <ul class="nums">${m.numbers.map(x => `<li><b>${x.t}</b> — ${x.s}</li>`).join('')}</ul>
+    <h3 class="mtitle" style="margin-top:16px">كيف تحفظينها؟</h3>
+    <ol class="nums">${m.tips.map(t => `<li>${t}</li>`).join('')}</ol>
+  </section>`;
+
+  const grid = $('#memGrid');
+  const save = () => store.set(KEY, mem);
+  const refresh = () => {
+    $('#memStat').textContent = `${ar(count('mem'))} من ${ar(total)} متقن`;
+    const bar = document.querySelector('.mem-bar i');
+    if (bar) bar.style.width = Math.round(count('mem') / total * 100) + '%';
+    $$('.mem-legend .lg').forEach(el => {
+      if (el.classList.contains('mem')) el.textContent = `متقن ${ar(count('mem'))}`;
+      if (el.classList.contains('rev')) el.textContent = `مراجعة ${ar(count('rev'))}`;
+      if (el.classList.contains('no')) el.textContent = `لم يُحفظ ${ar(count('no'))}`;
+    });
+  };
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-set]');
+    if (!b) return;
+    const cell = b.closest('.q');
+    const key = cell.dataset.key;
+    const val = b.dataset.set;
+    const cur = mem[key] === val ? '' : val;
+    if (cur) mem[key] = cur; else delete mem[key];
+    cell.dataset.st = cur;
+    $$('[data-set]', cell).forEach(x => x.classList.toggle('on', x.dataset.set === cur));
+    save(); refresh();
+  });
+  grid.addEventListener('input', e => {
+    const inp = e.target.closest('[data-note]');
+    if (!inp) return;
+    const key = 'n' + inp.closest('.q').dataset.key;
+    if (inp.value.trim()) mem[key] = inp.value; else delete mem[key];
+    save();
+  });
 }
 
 /* ---------------- router ---------------- */
